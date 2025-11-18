@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Concepts Demo: Auth, Session, API</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #a5b4fc;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container-card {
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .task-item {
+            border-left: 4px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="container-card w-full max-w-4xl bg-white p-8 rounded-xl">
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-gray-800">
+            Web Core Concepts Demo
+        </h1>
+
+        
+        <div id="login-view">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700 border-b pb-2">1. Authentication (Login)</h2>
+            <form id="login-form" class="max-w-md mx-auto p-6 bg-indigo-50 rounded-lg shadow-inner">
+                <p class="mb-4 text-sm text-gray-600">Use any username/password to 'authenticate' and proceed. This demonstrates the first step of identity verification.</p>
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="username" value="user@example.com" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" value="password123" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Log In
+                </button>
+                <p id="login-message" class="mt-4 text-center text-red-600"></p>
+            </form>
+        </div>
+
+        
+        <div id="main-view" class="hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700 border-b pb-2">
+                2. Session & Cookie Active: Task Manager
+            </h2>
+
+            <div class="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                <p class="text-sm font-mono text-yellow-800">
+                    Your Session ID (stored in a Cookie): <span id="session-display" class="font-bold text-indigo-700"></span>
+                </p>
+                <p class="text-xs text-yellow-700 mt-1">
+                    This cookie allows the server (simulated here) to remember your authenticated state across requests.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">
+                        3. RESTful API Simulation
+                    </h3>
+                    <p class="mb-4 text-sm text-gray-600">
+                        The buttons below simulate standard HTTP methods (`GET`, `POST`, `DELETE`) used to interact with the `/tasks` resource in a RESTful manner.
+                    </p>
+
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg mb-4">
+                        <p class="font-medium mb-2">Create Task (POST)</p>
+                        <input type="text" id="new-task-title" placeholder="New task title" class="w-full px-3 py-2 border rounded-md mb-2">
+                        <button onclick="handlePostTask()" class="w-full py-2 px-4 rounded-md text-white bg-green-600 hover:bg-green-700 text-sm font-medium">
+                            POST /tasks
+                        </button>
+                    </div>
+
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="font-medium mb-2">Fetch All Tasks (GET)</p>
+                        <button onclick="handleGetTasks()" class="w-full py-2 px-4 rounded-md text-white bg-blue-600 hover:bg-blue-700 text-sm font-medium mb-4">
+                            GET /tasks
+                        </button>
+                        
+                        <p class="font-medium mb-2">Delete Task (DELETE)</p>
+                        <input type="number" id="delete-task-id" placeholder="Enter Task ID to Delete" class="w-full px-3 py-2 border rounded-md mb-2">
+                        <button onclick="handleDeleteTask()" class="w-full py-2 px-4 rounded-md text-white bg-red-600 hover:bg-red-700 text-sm font-medium">
+                            DELETE /tasks/{id}
+                        </button>
+                    </div>
+                </div>
+
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-700">
+                        API Response Data (`/tasks` resource)
+                    </h3>
+                    <div id="task-list" class="space-y-3 p-4 bg-gray-100 rounded-lg min-h-[300px]">
+                        <p class="text-gray-500 text-center pt-10">Click "GET /tasks" to load data.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="mt-8 mx-auto block py-2 px-6 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200">
+                Log Out
+            </button>
+        </div>
+    </div>
+
+    
+    <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <h3 id="modal-title" class="text-lg font-bold mb-3 text-gray-800"></h3>
+            <p id="modal-content" class="text-gray-600 mb-4"></p>
+            <button onclick="closeModal()" class="w-full py-2 px-4 rounded-md text-white btn-primary focus:outline-none">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        
+        let tasks = [
+            { id: 101, title: "Understand Cookies & Sessions" },
+            { id: 102, title: "Implement Auth Logic" },
+            { id: 103, title: "Simulate RESTful GET" }
+        ];
+        let nextTaskId = 104;
+        const SESSION_COOKIE_NAME = "session_id";
+        const VALID_TOKEN = "a-secure-random-session-token-12345";
+        const API_DELAY = 500; 
+
+        
+        function showMessage(title, content) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-content').textContent = content;
+            document.getElementById('message-modal').classList.remove('hidden');
+            document.getElementById('message-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('message-modal').classList.remove('flex');
+            document.getElementById('message-modal').classList.add('hidden');
+        }
+
+        
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            const expires = "; expires=" + date.toUTCString();
+            document.cookie = name + "=" + (value || "") + expires + "; path=/; Secure; SameSite=Lax";
+        }
+
+        
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for(let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const msgEl = document.getElementById('login-message');
+
+            
+            if (username && password) {
+                
+                msgEl.textContent = "Authenticating...";
+
+                
+                setTimeout(() => {
+                    
+                    
+                    setCookie(SESSION_COOKIE_NAME, VALID_TOKEN, 7); 
+                    renderAppView(); 
+                }, API_DELAY);
+
+            } else {
+                msgEl.textContent = "Please enter both username and password.";
+            }
+        });
+
+        function logout() {
+            
+            setCookie(SESSION_COOKIE_NAME, "", -1);
+            showMessage("Logged Out", "Your session cookie has been cleared. You must re-authenticate.");
+            renderAppView(); 
+        }
+
+        
+        function isAuthenticated() {
+            return getCookie(SESSION_COOKIE_NAME) === VALID_TOKEN;
+        }
+
+        function renderTaskList() {
+            const listEl = document.getElementById('task-list');
+            listEl.innerHTML = '';
+
+            if (tasks.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-500 text-center pt-10">No tasks found. Try POSTing a new one!</p>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const item = document.createElement('div');
+                item.className = 'task-item p-3 bg-white rounded-lg flex justify-between items-center shadow-sm';
+                item.innerHTML = `
+                    <p class="font-medium text-gray-700">${task.title}</p>
+                    <span class="text-xs font-mono text-indigo-500">ID: ${task.id}</span>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        
+        function handleGetTasks() {
+            if (!isAuthenticated()) {
+                showMessage("Authentication Required", "You must be logged in (have a valid session cookie) to GET resources.");
+                return;
+            }
+            
+            
+            showMessage("API Call: GET /tasks", "Simulating a request to retrieve the 'tasks' resource...");
+            
+            setTimeout(() => {
+                closeModal();
+                
+                
+                renderTaskList();
+                showMessage("Response: 200 OK", `Successfully retrieved ${tasks.length} tasks (resource representation).`);
+            }, API_DELAY);
+        }
+
+        
+        function handlePostTask() {
+            if (!isAuthenticated()) {
+                showMessage("Authentication Required", "You must be logged in to POST (create) a resource.");
+                return;
+            }
+
+            const titleInput = document.getElementById('new-task-title');
+            const newTitle = titleInput.value.trim();
+
+            if (!newTitle) {
+                showMessage("Input Error", "Please enter a title for the new task.");
+                return;
+            }
+
+            
+            showMessage("API Call: POST /tasks", `Simulating creation of new task: "${newTitle}"`);
+            
+            setTimeout(() => {
+                
+                const newTask = { id: nextTaskId++, title: newTitle };
+                tasks.push(newTask);
+                titleInput.value = ''; 
+
+                
+                renderTaskList();
+                closeModal();
+                showMessage("Response: 201 Created", `Task ID ${newTask.id} created successfully.`);
+            }, API_DELAY);
+        }
+
+        
+        function handleDeleteTask() {
+            if (!isAuthenticated()) {
+                showMessage("Authentication Required", "You must be logged in to DELETE a resource.");
+                return;
+            }
+
+            const idInput = document.getElementById('delete-task-id');
+            const idToDelete = parseInt(idInput.value.trim());
+
+            if (isNaN(idToDelete)) {
+                showMessage("Input Error", "Please enter a valid numeric Task ID.");
+                return;
+            }
+
+            
+            const initialLength = tasks.length;
+            const taskIndex = tasks.findIndex(t => t.id === idToDelete);
+
+            if (taskIndex === -1) {
+                showMessage("Resource Not Found", `Task with ID ${idToDelete} does not exist (Simulated 404 Not Found).`);
+                return;
+            }
+            
+            
+            showMessage("API Call: DELETE /tasks/{id}", `Simulating deletion of Task ID ${idToDelete}...`);
+
+            setTimeout(() => {
+                tasks.splice(taskIndex, 1); 
+                idInput.value = ''; 
+
+                
+                renderTaskList();
+                closeModal();
+                showMessage("Response: 204 No Content", `Task ID ${idToDelete} successfully deleted.`);
+            }, API_DELAY);
+        }
+
+
+        
+        function renderAppView() {
+            const loginView = document.getElementById('login-view');
+            const mainView = document.getElementById('main-view');
+            const sessionDisplay = document.getElementById('session-display');
+            const sessionToken = getCookie(SESSION_COOKIE_NAME);
+
+            if (sessionToken === VALID_TOKEN) {
+                
+                loginView.classList.add('hidden');
+                mainView.classList.remove('hidden');
+                sessionDisplay.textContent = sessionToken;
+                renderTaskList(); 
+            } else {
+                
+                mainView.classList.add('hidden');
+                loginView.classList.remove('hidden');
+            }
+        }
+
+        
+        window.onload = renderAppView;
+
+    </script>
+</body>
+</html>
